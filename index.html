@@ -57,7 +57,6 @@ nav.main a:hover,nav.main a.on{border-color:var(--cik)}
 .drawer .srch{max-width:none;margin:18px 0 8px}
 @media(max-width:900px){nav.main,.hl .srch{display:none}.burger{display:grid}.hrow{height:66px}}
 </style>
-<div class="top">Ücretsiz kargo eşiği ve kampanyalar yakında burada duyurulacak</div>
 <header id="hdr">
  <div class="wrap">
   <div class="hrow">
@@ -340,8 +339,8 @@ let QUERY='';
 $$('[data-search]').forEach(f=>f.onsubmit=e=>{e.preventDefault();QUERY=f.q.value.trim();openD(false);if(location.hash==='#ara')render();else location.hash='ara'});
 function badges(){const n=S.cart.reduce((a,i)=>a+i.qty,0);$('#cartCnt').textContent=n||'';$('#favCnt').textContent=S.favs.length||''}
 $('#yr').textContent=TODAY.getFullYear();
-const ph='<span class="ph">Yakında eklenecek</span>';
-$('#fcontact').innerHTML=`<li>Telefon: ${CONFIG.phone?esc(CONFIG.phone):ph}</li><li>E-posta: ${CONFIG.email?esc(CONFIG.email):ph}</li><li>Adres: ${CONFIG.address?esc(CONFIG.address):ph}</li><li>${CONFIG.instagram?`<a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a>`:'Instagram: '+ph}</li>`;
+const cinfo=t=>[['Telefon',CONFIG.phone],['E-posta',CONFIG.email],['Adres',CONFIG.address]].filter(x=>x[1]).map(([k,v])=>`<${t}>${k}: ${esc(v)}</${t}>`).join('');
+$('#fcontact').innerHTML=cinfo('li')+(CONFIG.instagram?`<li><a href="${esc(CONFIG.instagram)}" target="_blank" rel="noopener">Instagram</a></li>`:'')+'<li><a href="#iletisim">İletişim formu</a></li>';
 
 /* ========== KART ========== */
 function card(p){
@@ -370,7 +369,7 @@ const R={};
 R.home=()=>{
  const feat=P.filter(p=>p.feat).slice(0,4),nw=[...P].sort((a,b)=>b.t-a.t).slice(0,4);
  const heroSvg=`<svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="800" height="800" fill="#dccfbe"/><path d="M160 800V330a240 240 0 0 1 480 0v470z" fill="#E8DDCF"/><rect x="0" y="640" width="800" height="160" fill="#cdbca6"/><g transform="translate(150 230) scale(1.05)">${bag('tote','#49382D').replace(/<\/?svg[^>]*>/g,'')}</g><g transform="translate(395 330) scale(.86)">${bag('hand','#6B2A30').replace(/<\/?svg[^>]*>/g,'')}</g></svg>`;
- return `<section class="hero"><div class="hero-t"><div class="kick">Sonbahar — Kış 2026</div><h1>Zamansız<br><em>zarafet</em></h1><p>Sade çizgiler, sıcak tonlar ve özenle seçilmiş deriler. Her gün yanınızda taşıyacağınız çantalar.</p><div><a class="btn" href="#kategori-all">Koleksiyonu keşfet</a></div></div><div class="hero-v">${heroSvg}<span class="cap">Kampanya görseli</span></div></section>
+ return `<section class="hero"><div class="hero-t"><div class="kick">Sonbahar — Kış 2026</div><h1>Zamansız<br><em>zarafet</em></h1><p>Sade çizgiler, sıcak tonlar ve özenle seçilmiş deriler. Her gün yanınızda taşıyacağınız çantalar.</p><div><a class="btn" href="#kategori-all">Koleksiyonu keşfet</a></div></div><div class="hero-v">${heroSvg}</div></section>
  <section class="slogan"><p>Az ama özenli. Gösterişsiz ama unutulmaz.</p></section>
  <section class="sec"><div class="wrap"><div class="sh"><h2>Öne Çıkanlar</h2><a href="#kategori-all">Tümünü gör</a></div>${grid(feat)}</div></section>
  <section class="sec" style="background:var(--bej)"><div class="wrap"><div class="sh"><h2>Yeni Gelenler</h2><a href="#kategori-all">Tümünü gör</a></div>${grid(nw)}</div></section>
@@ -473,7 +472,7 @@ function validate(form,rules){
 const req=m=>v=>v?'':m;
 const fld=(n,l,t='text',x='')=>`<div class="fld"><label for="f-${n}">${l}</label><input class="inp" id="f-${n}" name="${n}" type="${t}" ${x}></div>`;
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('melina:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}}
-const demoNote=`<p class="note">Demo modu: üyelik ve sipariş kayıtları yalnızca bu tarayıcıda tutulur. Canlıya geçişte <b>apiBase</b> ile sunucuya bağlanacaktır.</p>`;
+const demoNote=`<p class="note">Demo modu: üyelik ve sipariş kayıtları yalnızca bu tarayıcıda tutulur.</p>`;
 let RET='hesabim';
 
 R.giris=()=>{setTimeout(()=>{$('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;if(!validate(f,{email:v=>RX.email.test(v)?'':'Geçerli bir e-posta girin',pw:req('Şifrenizi girin')}))return;
@@ -504,7 +503,7 @@ R['siparis-takip']=()=>{
  const show=no=>{const o=S.orders.find(x=>x.no===no.trim().toUpperCase());const steps=['hz','kv','te'];const cur=o?steps.indexOf(o.status):-1;
   $('#tres').innerHTML=!no.trim()?'':!o?'<p class="note bad">Bu numaraya ait sipariş bulunamadı. Numarayı kontrol edip tekrar deneyin.</p>':`<div class="box"><h2>${esc(o.no)}</h2><p>${fdate(o.t)} · ${fmt(o.total)} · ${o.items.reduce((a,i)=>a+i.qty,0)} ürün</p><p>${sBadge(o.status)}</p>${o.status==='ob'?`<p class="note">Havale/EFT ödemeniz onaylandığında siparişiniz hazırlanmaya başlayacaktır.</p>`:o.status==='ip'?'':`<div style="display:flex;gap:6px;margin-top:16px">${steps.map((s,i)=>`<div style="flex:1"><div style="height:3px;background:${i<=cur?'var(--cik)':'var(--line)'}"></div><small style="display:block;margin-top:8px;color:${i<=cur?'var(--cik)':'#9a8a7a'}">${STAT[s]}</small></div>`).join('')}</div>`}</div>`};
  setTimeout(()=>{const f=$('#tf');f.onsubmit=e=>{e.preventDefault();show(f.no.value)};if(TRACK){f.no.value=TRACK;show(TRACK);TRACK=''}});
- return head('Sipariş Takibi')+`<div class="wrap" style="max-width:640px;padding-bottom:56px"><form id="tf" class="fld" style="display:flex;gap:10px;flex-wrap:wrap" novalidate><label class="sr" for="tno">Sipariş numarası</label><input class="inp" id="tno" name="no" placeholder="Sipariş numaranız (ör. MLN-123456)" style="flex:1;min-width:220px"><button class="btn">Sorgula</button></form><div id="tres"></div>${DEMO?'<p style="font-size:14px;color:var(--kahve)">Demo modunda yalnızca bu tarayıcıdan verilen siparişler sorgulanabilir. Kargo takip entegrasyonu henüz bağlı değildir.</p>':''}</div>`};
+ return head('Sipariş Takibi')+`<div class="wrap" style="max-width:640px;padding-bottom:56px"><form id="tf" class="fld" style="display:flex;gap:10px;flex-wrap:wrap" novalidate><label class="sr" for="tno">Sipariş numarası</label><input class="inp" id="tno" name="no" placeholder="Sipariş numaranız (ör. MLN-123456)" style="flex:1;min-width:220px"><button class="btn">Sorgula</button></form><div id="tres"></div>${DEMO?'<p style="font-size:14px;color:var(--kahve)">Demo modunda yalnızca bu tarayıcıdan verilen siparişler sorgulanabilir.</p>':''}</div>`};
 
 /* ödeme */
 const PaymentService={
@@ -521,7 +520,7 @@ R.odeme=()=>{
  if(needAuth('odeme'))return '';const u=user();
  setTimeout(()=>{const f=$('#of');
   $('#same').onchange=e=>$('#bill').hidden=e.target.checked;
-  f.onchange=()=>{const m=f.pay.value;$('#pinfo').innerHTML=m==='havale'?`<p class="note">Siparişiniz “Ödeme Bekleniyor” durumunda oluşturulur. ${CONFIG.iban?'IBAN: <b>'+esc(CONFIG.iban)+'</b>':'Banka hesap bilgisi henüz yapılandırılmadı; mağaza tarafından ayrıca iletilecektir.'}</p>`:`<p class="note">Kart bilgileriniz bu sitede alınmaz; ödeme sağlayıcısının güvenli 3D Secure sayfasına yönlendirilirsiniz.</p>`};f.onchange();
+  f.onchange=()=>{const m=f.pay.value;$('#pinfo').innerHTML=m==='havale'?`<p class="note">Siparişiniz “Ödeme Bekleniyor” durumunda oluşturulur. ${CONFIG.iban?'IBAN: <b>'+esc(CONFIG.iban)+'</b>':'Banka hesap bilgileri sipariş sonrası tarafınıza iletilecektir.'}</p>`:`<p class="note">Kart bilgileriniz bu sitede alınmaz; ödeme sağlayıcısının güvenli 3D Secure sayfasına yönlendirilirsiniz.</p>`};f.onchange();
   f.onsubmit=async e=>{e.preventDefault();const b=$('#same').checked;
    const rules={fn:req('Ad soyad girin'),ph:v=>RX.phone.test(v)?'':'Geçerli bir cep telefonu girin',city:req('İl girin'),dist:req('İlçe girin'),addr:v=>v.length>=10?'':'Açık adresinizi girin',terms:v=>v?'':'Sözleşmeyi onaylamanız gerekir'};
    if(!b)Object.assign(rules,{bfn:req('Fatura adı girin'),baddr:v=>v.length>=10?'':'Fatura adresini girin'});
@@ -531,7 +530,7 @@ R.odeme=()=>{
     ship_addr:{name:g('fn'),phone:g('ph'),city:g('city'),district:g('dist'),address:g('addr')},bill:b?'same':{name:g('bfn'),taxNo:g('btax'),address:g('baddr')}};
    const msg=$('#omsg');msg.innerHTML='';
    if(order.pay==='havale'){order.status='ob';S.orders.push(order);save('orders');S.cart=[];save('cart');
-    app.innerHTML=head('Siparişiniz alındı')+`<div class="wrap" style="max-width:640px;padding-bottom:56px"><div class="box"><p>Sipariş numaranız: <b>${esc(order.no)}</b></p><p>Durum: ${sBadge('ob')}</p><p>Genel toplam: <b>${fmt(order.total)}</b></p><p class="note">${CONFIG.iban?'Lütfen açıklama kısmına sipariş numaranızı yazarak <b>'+esc(CONFIG.iban)+'</b> hesabına ödeme yapın.':'Banka hesap bilgisi henüz yapılandırılmadı. Ödeme onaylanana kadar sipariş hazırlanmaz.'}</p>${DEMO?'<p style="font-size:14px;color:var(--kahve)">Demo modu: sipariş yalnızca bu tarayıcıya kaydedildi.</p>':''}<a class="btn" href="#siparislerim">Siparişlerim</a></div></div>`;scrollTo(0,0);return}
+    app.innerHTML=head('Siparişiniz alındı')+`<div class="wrap" style="max-width:640px;padding-bottom:56px"><div class="box"><p>Sipariş numaranız: <b>${esc(order.no)}</b></p><p>Durum: ${sBadge('ob')}</p><p>Genel toplam: <b>${fmt(order.total)}</b></p><p class="note">${CONFIG.iban?'Lütfen açıklama kısmına sipariş numaranızı yazarak <b>'+esc(CONFIG.iban)+'</b> hesabına ödeme yapın.':'Banka hesap bilgileri tarafınıza iletilecektir. Ödeme onaylanana kadar sipariş hazırlanmaz.'}</p>${DEMO?'<p style="font-size:14px;color:var(--kahve)">Demo modu: sipariş yalnızca bu tarayıcıya kaydedildi.</p>':''}<a class="btn" href="#siparislerim">Siparişlerim</a></div></div>`;scrollTo(0,0);return}
    const btn=$('#obtn');btn.disabled=true;
    try{const r=await PaymentService.startCardPayment(order);location.href=r.redirectUrl}
    catch(err){msg.innerHTML=`<p class="note bad">${esc(err.message)}</p>`;msg.scrollIntoView({block:'center'})}
@@ -546,9 +545,9 @@ R.odeme=()=>{
 /* kurumsal sayfalar */
 R.hakkimizda=()=>head('Hakkımızda','MELINA')+`<div class="wrap co"><div class="prose"><p>MELINA, zarafetin gösterişte değil ayrıntıda saklı olduğuna inanan kadınlar için kuruldu. Koleksiyonlarımızı mevsimlere değil zamana göre tasarlıyoruz: sade çizgiler, sıcak tonlar ve yıllarca taşınabilecek sağlamlık.</p><h2>Yaklaşımımız</h2><p>Her model; malzeme seçiminden dikişe, metal aksesuardan iç astara kadar tek tek değerlendirilir. Az sayıda ama özenle üretilmiş parçalar sunmayı tercih ediyoruz.</p><h2>Ulaşılabilir premium</h2><p>Kaliteli bir çantanın ulaşılabilir olması gerektiğini düşünüyoruz. Bu yüzden gereksiz aracıları ortadan kaldırıp doğrudan sizinle buluşuyoruz.</p></div><div class="cat" style="aspect-ratio:4/5">${bag('hand','#76533F',0,'#E8DDCF')}</div></div>`;
 R.iletisim=()=>{setTimeout(()=>{$('#cf').onsubmit=e=>{e.preventDefault();const f=e.target;if(!validate(f,{name:req('Adınızı girin'),email:v=>RX.email.test(v)?'':'Geçerli bir e-posta girin',msg:v=>v.length>=10?'':'Mesajınız en az 10 karakter olmalı'}))return;
-  $('#cmsg').innerHTML='<p class="note bad">İletişim formu henüz bir sunucuya bağlı değil; mesajınız gönderilmedi. İletişim bilgileri eklendiğinde bu kanaldan bize ulaşabilirsiniz.</p>'}});
- return head('İletişim')+`<div class="wrap co"><div><div class="box"><h2>Bize ulaşın</h2><p>Telefon: ${CONFIG.phone?esc(CONFIG.phone):ph}</p><p>E-posta: ${CONFIG.email?esc(CONFIG.email):ph}</p><p>Adres: ${CONFIG.address?esc(CONFIG.address):ph}</p></div></div><form class="box" id="cf" novalidate><h2>Mesaj gönderin</h2>${fld('name','Ad soyad')}${fld('email','E-posta','email')}<div class="fld"><label for="f-msg">Mesajınız</label><textarea class="inp" id="f-msg" name="msg" rows="5"></textarea></div><button class="btn">Gönder</button><div id="cmsg" style="margin-top:14px"></div></form></div>`};
-const legal=t=>()=>head(t,'Yasal')+`<div class="wrap prose"><p class="note">Bu metin, hukuki danışmanlık ile hazırlandıktan sonra yayımlanacaktır. Şirket unvanı, MERSİS no ve iletişim bilgileri eklenmeden satış başlatılmamalıdır.</p></div>`;
+  $('#cmsg').innerHTML='<p class="note bad">Demo modu: iletişim formu henüz aktif değil, mesajınız gönderilmedi.</p>'}});
+ return head('İletişim')+`<div class="wrap co"><div><div class="box"><h2>Bize ulaşın</h2>${cinfo('p')||'<p>Sorularınız için yandaki formu kullanabilirsiniz.</p>'}</div></div><form class="box" id="cf" novalidate><h2>Mesaj gönderin</h2>${fld('name','Ad soyad')}${fld('email','E-posta','email')}<div class="fld"><label for="f-msg">Mesajınız</label><textarea class="inp" id="f-msg" name="msg" rows="5"></textarea></div><button class="btn">Gönder</button><div id="cmsg" style="margin-top:14px"></div></form></div>`};
+const legal=t=>()=>head(t,'Yasal')+`<div class="wrap prose"><p class="note">Bu sayfanın içeriği hazırlanmaktadır.</p></div>`;
 R.gizlilik=legal('Gizlilik Politikası');R.mesafeli=legal('Mesafeli Satış Sözleşmesi');R.iade=legal('İade ve Değişim Politikası');
 
 /* ========== YÖNLENDİRİCİ ========== */
