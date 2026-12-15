@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /melina/sepet/
+Disallow: /melina/odeme/
+Disallow: /melina/hesabim/
+
+Sitemap: https://sinekvalesii.github.io/melina/sitemap.xml
